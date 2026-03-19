@@ -3,7 +3,6 @@ package yahoo
 import (
 	"fmt"
 	"regexp"
-	"strings"
 	"net/url"
 	"net/http"
 
@@ -17,7 +16,6 @@ var (
 
 	b1Regex *regexp.Regexp 		= regexp.MustCompile(`<(\/?b)>`)
 	b2Regex *regexp.Regexp 		= regexp.MustCompile(`\\u003c(\/?b)>`)
-	tagRegex     *regexp.Regexp = regexp.MustCompile(`<\/?[^>]*?>`)
 )
 
 func Search(keyword string, offset int8) ([]serp.SerpItem, error) {
@@ -47,8 +45,7 @@ func Search(keyword string, offset int8) ([]serp.SerpItem, error) {
 	titles := titleRegex.FindAllStringSubmatch(body, -1)
 	snippets := snippetRegex.FindAllStringSubmatch(body, -1)
 
-	n := min(len(urls), len(titles), len(snippets))
-
+	n := serp.Min([]int{len(urls), len(titles), len(snippets)})
 	results := make([]serp.SerpItem, n)
 
 	for i := 0; i < n; i++ {
@@ -59,27 +56,9 @@ func Search(keyword string, offset int8) ([]serp.SerpItem, error) {
 		results[i] = serp.SerpItem{
 			Url:	url,
 			Title:   titles[i][1],
-			Snippet: strings.TrimSpace(cleanSnippet(snippets[i][1])),
+			Snippet: serp.CleanSnippet(snippets[i][1], b1Regex, b2Regex),
 		}
 	}
 
 	return results, nil
-}
-
-func cleanSnippet(s string) string {
-	s = string(b1Regex.ReplaceAll([]byte(s), []byte(`\u003c$1>`)))
-	s = string(tagRegex.ReplaceAll([]byte(s), []byte("")))
-	s = string(b2Regex.ReplaceAll([]byte(s), []byte("<$1>")))
-
-	return s
-}
-
-func min(a, b, c int) int {
-	if a < b && a < c {
-		return a
-	}
-	if b < c {
-		return b
-	}
-	return c
 }

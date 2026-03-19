@@ -19,6 +19,9 @@ var (
 	vqdRegex		*regexp.Regexp = regexp.MustCompile(`input type="hidden" name="vqd" value="([^"]+)"`);
 	metaRegex		*regexp.Regexp = regexp.MustCompile(`<tr>\s*?<td valign="top">(\s*|[^<]*)?<\/td>\s*?<td>\s*?<a .*?href="([^"]+)".*?>(.*?)<\/a>`);
 	snippetRegex	*regexp.Regexp = regexp.MustCompile(`<td class='result-snippet'>\s*?(.*?)\s*?<\/td>`);
+
+	b1Regex *regexp.Regexp 		= regexp.MustCompile(`<(\/?b)>`)
+	b2Regex *regexp.Regexp 		= regexp.MustCompile(`\\u003c(\/?b)>`)
 )
 
 func Search(keyword string) ([]serp.SerpItem, error) {
@@ -26,6 +29,7 @@ func Search(keyword string) ([]serp.SerpItem, error) {
 	form.Add("q", keyword)
 	form.Add("s", "10")
 	form.Add("kl", "wt-wt")
+
 	var body string
 	err := serp.Request(
 		http.MethodPost,
@@ -42,7 +46,7 @@ func Search(keyword string) ([]serp.SerpItem, error) {
 
 	metas := metaRegex.FindAllStringSubmatch(body, -1)
 	snippets := snippetRegex.FindAllStringSubmatch(body, -1)
-	n := min(len(metas), len(snippets))
+	n := serp.Min([]int{len(metas), len(snippets)})
 
 	results := make([]serp.SerpItem, n, n)
 
@@ -50,15 +54,8 @@ func Search(keyword string) ([]serp.SerpItem, error) {
 		results[i] = serp.SerpItem{
 			Url:     metas[i][2],
 			Title:   metas[i][3],
-			Snippet: strings.TrimSpace(snippets[i][1]),
+			Snippet: serp.CleanSnippet(snippets[i][1], b1Regex, b2Regex),
 		}
 	}
 	return results, nil
-}
-
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
 }

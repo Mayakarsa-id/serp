@@ -2,6 +2,8 @@ package serp
 
 import (
 	"io"
+	"strings"
+	"regexp"
 	"net/http"
 )
 
@@ -9,6 +11,24 @@ type SerpItem struct {
 	Url	string
 	Title	string
 	Snippet	string
+}
+
+var tagRegex *regexp.Regexp = regexp.MustCompile(`<\/?[^>]*?>`)
+
+func Min(a []int) int {
+	var min int
+	for i := 0; i < len(a); i++ {
+		if i == 0 { min = a[i]; continue; }
+		if a[i] < min { min = a[i]; }
+	}
+	return min
+}
+
+func CleanSnippet(s string, strong1, strong2 *regexp.Regexp) string {
+	s = string(strong1.ReplaceAll([]byte(s), []byte(`\u003c$1>`)))
+	s = string(tagRegex.ReplaceAll([]byte(s), []byte("")))
+	s = string(strong2.ReplaceAll([]byte(s), []byte("<$1>")))
+	return strings.TrimSpace(s)
 }
 
 func Request(method, url string, payload io.Reader, headers map[string]string, data *string) error {

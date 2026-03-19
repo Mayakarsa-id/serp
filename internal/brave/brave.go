@@ -16,7 +16,6 @@ var (
 
 	strong1Regex *regexp.Regexp	= regexp.MustCompile(`<(\/?strong)>`)
 	strong2Regex *regexp.Regexp	= regexp.MustCompile(`\\u003c(\/?strong)>`)
-	tagRegex *regexp.Regexp		= regexp.MustCompile(`<\/?[^>]*?>`)
 )
 
 func Search(keyword string, offset int) ([]serp.SerpItem, error) {
@@ -44,35 +43,16 @@ func Search(keyword string, offset int) ([]serp.SerpItem, error) {
 	titles := titleRegex.FindAllStringSubmatch(body, -1)
 	snippets := snippetRegex.FindAllStringSubmatch(body, -1)
 
-	n := min(len(urls), len(titles), len(snippets))
-
+	n := serp.Min([]int{len(urls), len(titles), len(snippets)})
 	results := make([]serp.SerpItem, 0, n)
 
 	for i := 0; i < n; i++ {
 		results = append(results, serp.SerpItem{
 			Url:     urls[i][1],
 			Title:   titles[i][1],
-			Snippet: cleanSnippet(snippets[i][1]),
+			Snippet: serp.CleanSnippet(snippets[i][1], strong1Regex, strong2Regex),
 		})
 	}
 
 	return results, nil
-}
-
-func cleanSnippet(s string) string {
-	s = string(strong1Regex.ReplaceAll([]byte(s), []byte(`\u003c$1>`)))
-	s = string(tagRegex.ReplaceAll([]byte(s), []byte("")))
-	s = string(strong2Regex.ReplaceAll([]byte(s), []byte("<$1>")))
-
-	return s
-}
-
-func min(a, b, c int) int {
-	if a < b && a < c {
-		return a
-	}
-	if b < c {
-		return b
-	}
-	return c
 }
