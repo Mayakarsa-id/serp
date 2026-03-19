@@ -1,7 +1,6 @@
 package yahoo
 
 import (
-	"io"
 	"fmt"
 	"regexp"
 	"strings"
@@ -28,33 +27,21 @@ func Search(keyword string, offset int8) ([]serp.SerpItem, error) {
 	form.Add("pz", "7")
 	form.Add("bct", "0")
 	form.Add("xargs", "0")
-	var searchUrl = fmt.Sprintf("https://search.yahoo.com/search?%s", form.Encode())
+	var searchUrl = "https://search.yahoo.com/search?" + form.Encode()
 
-	req, err := http.NewRequest(http.MethodGet, searchUrl, nil)
+	var body string
+	err := serp.Request(
+		http.MethodGet,
+		searchUrl,
+		nil,
+		map[string]string{
+			"Content-Type": "application/x-www-form-urlencoded",
+		},
+		&body,
+	)
 	if err != nil {
 		return nil, err
 	}
-
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("User-Agent", "Mozilla/5.0")
-
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status: %d", resp.StatusCode)
-	}
-
-	bodyBytes, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-
-	body := string(bodyBytes)
 
 	urls := urlRegex.FindAllStringSubmatch(body, -1)
 	titles := titleRegex.FindAllStringSubmatch(body, -1)

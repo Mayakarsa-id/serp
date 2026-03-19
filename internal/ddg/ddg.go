@@ -1,8 +1,6 @@
 package ddg
 
 import (
-	"io"
-	"fmt"
 	"strings"
 	"regexp"
 	"net/url"
@@ -28,31 +26,19 @@ func Search(keyword string) ([]serp.SerpItem, error) {
 	form.Add("q", keyword)
 	form.Add("s", "10")
 	form.Add("kl", "wt-wt")
-	req, err := http.NewRequest(http.MethodPost, "https://lite.duckduckgo.com/lite/", strings.NewReader(form.Encode()))
+	var body string
+	err := serp.Request(
+		http.MethodPost,
+		"https://lite.duckduckgo.com/lite/",
+		strings.NewReader(form.Encode()),
+		map[string]string{
+			"Content-Type": "application/x-www-form-urlencoded",
+		},
+		&body,
+	)
 	if err != nil {
 		return nil, err
 	}
-
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("User-Agent", "Mozilla/5.0")
-
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status: %d", resp.StatusCode)
-	}
-
-	bodyBytes, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-
-	body := string(bodyBytes)
 
 	metas := metaRegex.FindAllStringSubmatch(body, -1)
 	snippets := snippetRegex.FindAllStringSubmatch(body, -1)

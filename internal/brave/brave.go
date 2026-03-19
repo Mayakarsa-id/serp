@@ -2,7 +2,6 @@ package brave
 
 import (
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -11,46 +10,35 @@ import (
 )
 
 var (
-	urlRegex     *regexp.Regexp = regexp.MustCompile(`<div class="result-content [^"]+"><a href="([^"]+)" target="_self"[^>]*?>`)
-	titleRegex   *regexp.Regexp = regexp.MustCompile(`<div class="title search-snippet-title [^"]+" title="([^"]+)">.*?<\/div>`)
-	snippetRegex *regexp.Regexp = regexp.MustCompile(`<div class="generic-snippet[^"]+"><div class="content [^"]+">(.*?)<\/div>`)
+	urlRegex *regexp.Regexp		= regexp.MustCompile(`<div class="result-content [^"]+"><a href="([^"]+)" target="_self"[^>]*?>`)
+	titleRegex *regexp.Regexp	= regexp.MustCompile(`<div class="title search-snippet-title [^"]+" title="([^"]+)">.*?<\/div>`)
+	snippetRegex *regexp.Regexp	= regexp.MustCompile(`<div class="generic-snippet[^"]+"><div class="content [^"]+">(.*?)<\/div>`)
 
-	strong1Regex *regexp.Regexp = regexp.MustCompile(`<(\/?strong)>`)
-	strong2Regex *regexp.Regexp = regexp.MustCompile(`\\u003c(\/?strong)>`)
-	tagRegex     *regexp.Regexp = regexp.MustCompile(`<\/?[^>]*?>`)
+	strong1Regex *regexp.Regexp	= regexp.MustCompile(`<(\/?strong)>`)
+	strong2Regex *regexp.Regexp	= regexp.MustCompile(`\\u003c(\/?strong)>`)
+	tagRegex *regexp.Regexp		= regexp.MustCompile(`<\/?[^>]*?>`)
 )
 
 func Search(keyword string, offset int) ([]serp.SerpItem, error) {
-	var searchURL string = fmt.Sprintf(
+	var searchUrl string = fmt.Sprintf(
 		"https://search.brave.com/search?q=%s&source=web&offset=%d",
 		url.QueryEscape(keyword),
 		offset,
 	)
 
-	req, err := http.NewRequest(http.MethodGet, searchURL, nil)
+	var body string
+	err := serp.Request(
+		http.MethodGet,
+		searchUrl,
+		nil,
+		map[string]string{
+			"Content-Type": "application/x-www-form-urlencoded",
+		},
+		&body,
+	)
 	if err != nil {
 		return nil, err
 	}
-
-	req.Header.Set("User-Agent", "Mozilla/5.0")
-
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status: %d", resp.StatusCode)
-	}
-
-	bodyBytes, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-
-	body := string(bodyBytes)
 
 	urls := urlRegex.FindAllStringSubmatch(body, -1)
 	titles := titleRegex.FindAllStringSubmatch(body, -1)
