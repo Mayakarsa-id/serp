@@ -2,21 +2,21 @@ package serp
 
 import (
 	"io"
-	"strings"
-	"regexp"
 	"net/http"
+	"regexp"
+	"strings"
 )
 
 type SerpItem struct {
-	Url	string
-	Title	string
-	Snippet	string
+	Url     string
+	Title   string
+	Snippet string
 }
 
 type SerpResponse struct {
-	Items	[]SerpItem
-	HasNext	bool
-	Next	string
+	Items   []SerpItem
+	HasNext bool
+	Next    string
 }
 
 var tagRegex *regexp.Regexp = regexp.MustCompile(`<\/?[^>]*?>`)
@@ -24,8 +24,13 @@ var tagRegex *regexp.Regexp = regexp.MustCompile(`<\/?[^>]*?>`)
 func Min(a []int) int {
 	var min int
 	for i := 0; i < len(a); i++ {
-		if i == 0 { min = a[i]; continue; }
-		if a[i] < min { min = a[i]; }
+		if i == 0 {
+			min = a[i]
+			continue
+		}
+		if a[i] < min {
+			min = a[i]
+		}
 	}
 	return min
 }

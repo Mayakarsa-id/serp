@@ -2,20 +2,20 @@ package yahoo
 
 import (
 	"fmt"
-	"regexp"
-	"net/url"
 	"net/http"
+	"net/url"
+	"regexp"
 
 	"github.com/Mayakarsa-id/serp/internal/serp"
 )
 
 var (
-	urlRegex *regexp.Regexp	 	= regexp.MustCompile(`<div class="compTitle options-toggle"><a class="[^"]+" .*?href=".*?RU=([^\/]+)\/[^"]+"[^>]*?>`);
-	titleRegex *regexp.Regexp 	= regexp.MustCompile(`<h3 style="display:block" class="title [^"]+"><span [^>]*?>(.*?)<\/span><\/h3>`);
-	snippetRegex *regexp.Regexp = regexp.MustCompile(`<div class="compText[^"]+"><p class="[^"]+">(.*?)<\/p><\/div>`);
+	urlRegex     *regexp.Regexp = regexp.MustCompile(`<div class="compTitle options-toggle"><a class="[^"]+" .*?href=".*?RU=([^\/]+)\/[^"]+"[^>]*?>`)
+	titleRegex   *regexp.Regexp = regexp.MustCompile(`<h3 style="display:block" class="title [^"]+"><span [^>]*?>(.*?)<\/span><\/h3>`)
+	snippetRegex *regexp.Regexp = regexp.MustCompile(`<div class="compText[^"]+"><p class="[^"]+">(.*?)<\/p><\/div>`)
 
-	b1Regex *regexp.Regexp 		= regexp.MustCompile(`<(\/?b)>`)
-	b2Regex *regexp.Regexp 		= regexp.MustCompile(`\\u003c(\/?b)>`)
+	b1Regex *regexp.Regexp = regexp.MustCompile(`<(\/?b)>`)
+	b2Regex *regexp.Regexp = regexp.MustCompile(`\\u003c(\/?b)>`)
 )
 
 func Search(keyword string, offset int8) (serp.SerpResponse, error) {
@@ -52,7 +52,7 @@ func Search(keyword string, offset int8) (serp.SerpResponse, error) {
 	for i := 0; i < n; i++ {
 		url, _ := url.PathUnescape(urls[i][1])
 		items[i] = serp.SerpItem{
-			Url:	url,
+			Url:     url,
 			Title:   titles[i][1],
 			Snippet: serp.CleanSnippet(snippets[i][1], b1Regex, b2Regex),
 		}
@@ -60,13 +60,13 @@ func Search(keyword string, offset int8) (serp.SerpResponse, error) {
 
 	var next string
 	if hasNext {
-		next = fmt.Sprintf("%d", offset + 1)
+		next = fmt.Sprintf("%d", offset+1)
 	}
 
 	result := serp.SerpResponse{
-		Items: items,
+		Items:   items,
 		HasNext: hasNext,
-		Next: next,
+		Next:    next,
 	}
 
 	return result, nil

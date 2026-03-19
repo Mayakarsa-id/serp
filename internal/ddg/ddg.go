@@ -1,28 +1,28 @@
 package ddg
 
 import (
-	"strings"
-	"regexp"
-	"net/url"
-	"net/http"
 	"github.com/Mayakarsa-id/serp/internal/serp"
+	"net/http"
+	"net/url"
+	"regexp"
+	"strings"
 )
 
-var ddgLink = regexp.MustCompile(`"(https:\/\/links\.duckduckgo\.com\/d\.js[^">]+)">`);
+var ddgLink = regexp.MustCompile(`"(https:\/\/links\.duckduckgo\.com\/d\.js[^">]+)">`)
 
 var (
-	nextParamsPattern			string = `<input type="hidden" name="nextParams" value="([^"]*?)"`;
-	nextParamsRegex		*regexp.Regexp = regexp.MustCompile(nextParamsPattern);
-	vRegex				*regexp.Regexp = regexp.MustCompile(`<input type="hidden" name="v" value="([^"]+)"`);
-	oRegex				*regexp.Regexp = regexp.MustCompile(`<input type="hidden" name="o" value="([^"]+)"`);
-	dcRegex				*regexp.Regexp = regexp.MustCompile(`<input type="hidden" name="dc" value="([^"]+)"`);
-	apiRegex			*regexp.Regexp = regexp.MustCompile(`<input type="hidden" name="api" value="([^"]+)"`);
-	vqdRegex			*regexp.Regexp = regexp.MustCompile(`<input type="hidden" name="vqd" value="([^"]+)"`);
-	metaRegex			*regexp.Regexp = regexp.MustCompile(`<tr>\s*?<td valign="top">(\s*|[^<]*)?<\/td>\s*?<td>\s*?<a .*?href="([^"]+)".*?>(.*?)<\/a>`);
-	snippetRegex		*regexp.Regexp = regexp.MustCompile(`<td class='result-snippet'>\s*?(.*?)\s*?<\/td>`);
+	nextParamsPattern string         = `<input type="hidden" name="nextParams" value="([^"]*?)"`
+	nextParamsRegex   *regexp.Regexp = regexp.MustCompile(nextParamsPattern)
+	vRegex            *regexp.Regexp = regexp.MustCompile(`<input type="hidden" name="v" value="([^"]+)"`)
+	oRegex            *regexp.Regexp = regexp.MustCompile(`<input type="hidden" name="o" value="([^"]+)"`)
+	dcRegex           *regexp.Regexp = regexp.MustCompile(`<input type="hidden" name="dc" value="([^"]+)"`)
+	apiRegex          *regexp.Regexp = regexp.MustCompile(`<input type="hidden" name="api" value="([^"]+)"`)
+	vqdRegex          *regexp.Regexp = regexp.MustCompile(`<input type="hidden" name="vqd" value="([^"]+)"`)
+	metaRegex         *regexp.Regexp = regexp.MustCompile(`<tr>\s*?<td valign="top">(\s*|[^<]*)?<\/td>\s*?<td>\s*?<a .*?href="([^"]+)".*?>(.*?)<\/a>`)
+	snippetRegex      *regexp.Regexp = regexp.MustCompile(`<td class='result-snippet'>\s*?(.*?)\s*?<\/td>`)
 
-	b1Regex *regexp.Regexp 		= regexp.MustCompile(`<(\/?b)>`)
-	b2Regex *regexp.Regexp 		= regexp.MustCompile(`\\u003c(\/?b)>`)
+	b1Regex *regexp.Regexp = regexp.MustCompile(`<(\/?b)>`)
+	b2Regex *regexp.Regexp = regexp.MustCompile(`\\u003c(\/?b)>`)
 )
 
 func Search(keyword, offset string) (serp.SerpResponse, error) {
@@ -93,9 +93,9 @@ func Search(keyword, offset string) (serp.SerpResponse, error) {
 	}
 
 	result := serp.SerpResponse{
-		Items: items,
+		Items:   items,
 		HasNext: hasNext,
-		Next: url.QueryEscape(next.Encode()),
+		Next:    url.QueryEscape(next.Encode()),
 	}
 
 	return result, nil

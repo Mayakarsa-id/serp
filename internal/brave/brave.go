@@ -10,12 +10,12 @@ import (
 )
 
 var (
-	urlRegex *regexp.Regexp		= regexp.MustCompile(`<div class="result-content [^"]+"><a href="([^"]+)" target="_self"[^>]*?>`)
-	titleRegex *regexp.Regexp	= regexp.MustCompile(`<div class="title search-snippet-title [^"]+" title="([^"]+)">.*?<\/div>`)
-	snippetRegex *regexp.Regexp	= regexp.MustCompile(`<div class="generic-snippet[^"]+"><div class="content [^"]+">(.*?)<\/div>`)
+	urlRegex     *regexp.Regexp = regexp.MustCompile(`<div class="result-content [^"]+"><a href="([^"]+)" target="_self"[^>]*?>`)
+	titleRegex   *regexp.Regexp = regexp.MustCompile(`<div class="title search-snippet-title [^"]+" title="([^"]+)">.*?<\/div>`)
+	snippetRegex *regexp.Regexp = regexp.MustCompile(`<div class="generic-snippet[^"]+"><div class="content [^"]+">(.*?)<\/div>`)
 
-	strong1Regex *regexp.Regexp	= regexp.MustCompile(`<(\/?strong)>`)
-	strong2Regex *regexp.Regexp	= regexp.MustCompile(`\\u003c(\/?strong)>`)
+	strong1Regex *regexp.Regexp = regexp.MustCompile(`<(\/?strong)>`)
+	strong2Regex *regexp.Regexp = regexp.MustCompile(`\\u003c(\/?strong)>`)
 )
 
 func Search(keyword string, offset int8) (serp.SerpResponse, error) {
@@ -55,9 +55,9 @@ func Search(keyword string, offset int8) (serp.SerpResponse, error) {
 	}
 
 	result := serp.SerpResponse{
-		Items: items,
+		Items:   items,
 		HasNext: true,
-		Next: fmt.Sprintf("%d", offset+1),
+		Next:    fmt.Sprintf("%d", offset+1),
 	}
 
 	return result, nil
