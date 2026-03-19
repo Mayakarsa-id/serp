@@ -11,17 +11,17 @@ import (
 )
 
 var (
-	urlRegex     = regexp.MustCompile(`<div class="result-content [^"]+"><a href="([^"]+)" target="_self"[^>]*?>`)
-	titleRegex   = regexp.MustCompile(`<div class="title search-snippet-title [^"]+" title="([^"]+)">.*?<\/div>`)
-	snippetRegex = regexp.MustCompile(`<div class="generic-snippet[^"]+"><div class="content [^"]+">(.*?)<\/div>`)
+	urlRegex     *regexp.Regexp = regexp.MustCompile(`<div class="result-content [^"]+"><a href="([^"]+)" target="_self"[^>]*?>`)
+	titleRegex   *regexp.Regexp = regexp.MustCompile(`<div class="title search-snippet-title [^"]+" title="([^"]+)">.*?<\/div>`)
+	snippetRegex *regexp.Regexp = regexp.MustCompile(`<div class="generic-snippet[^"]+"><div class="content [^"]+">(.*?)<\/div>`)
 
-	strong1Regex = regexp.MustCompile(`<(\/?strong)>`)
-	strong2Regex = regexp.MustCompile(`\\u003c(\/?strong)>`)
-	tagRegex     = regexp.MustCompile(`<\/?[^>]*?>`)
+	strong1Regex *regexp.Regexp = regexp.MustCompile(`<(\/?strong)>`)
+	strong2Regex *regexp.Regexp = regexp.MustCompile(`\\u003c(\/?strong)>`)
+	tagRegex     *regexp.Regexp = regexp.MustCompile(`<\/?[^>]*?>`)
 )
 
 func Search(keyword string, offset int) ([]serp.SerpItem, error) {
-	searchURL := fmt.Sprintf(
+	var searchURL string = fmt.Sprintf(
 		"https://search.brave.com/search?q=%s&source=web&offset=%d",
 		url.QueryEscape(keyword),
 		offset,
