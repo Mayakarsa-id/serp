@@ -18,7 +18,7 @@ var (
 	strong2Regex *regexp.Regexp	= regexp.MustCompile(`\\u003c(\/?strong)>`)
 )
 
-func Search(keyword string, offset int) ([]serp.SerpItem, error) {
+func Search(keyword string, offset int8) (serp.SerpResponse, error) {
 	var searchUrl string = fmt.Sprintf(
 		"https://search.brave.com/search?q=%s&source=web&offset=%d",
 		url.QueryEscape(keyword),
@@ -36,7 +36,7 @@ func Search(keyword string, offset int) ([]serp.SerpItem, error) {
 		&body,
 	)
 	if err != nil {
-		return nil, err
+		return serp.SerpResponse{}, err
 	}
 
 	urls := urlRegex.FindAllStringSubmatch(body, -1)
@@ -44,15 +44,21 @@ func Search(keyword string, offset int) ([]serp.SerpItem, error) {
 	snippets := snippetRegex.FindAllStringSubmatch(body, -1)
 
 	n := serp.Min([]int{len(urls), len(titles), len(snippets)})
-	results := make([]serp.SerpItem, 0, n)
+	items := make([]serp.SerpItem, n)
 
 	for i := 0; i < n; i++ {
-		results = append(results, serp.SerpItem{
+		items[i] = serp.SerpItem{
 			Url:     urls[i][1],
 			Title:   titles[i][1],
 			Snippet: serp.CleanSnippet(snippets[i][1], strong1Regex, strong2Regex),
-		})
+		}
 	}
 
-	return results, nil
+	result := serp.SerpResponse{
+		Items: items,
+		HasNext: true,
+		Next: fmt.Sprintf("%d", offset+1),
+	}
+
+	return result, nil
 }

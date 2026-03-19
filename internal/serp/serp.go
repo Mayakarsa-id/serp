@@ -13,6 +13,12 @@ type SerpItem struct {
 	Snippet	string
 }
 
+type SerpResponse struct {
+	Items	[]SerpItem
+	HasNext	bool
+	Next	string
+}
+
 var tagRegex *regexp.Regexp = regexp.MustCompile(`<\/?[^>]*?>`)
 
 func Min(a []int) int {

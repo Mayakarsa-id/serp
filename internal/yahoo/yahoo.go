@@ -18,7 +18,7 @@ var (
 	b2Regex *regexp.Regexp 		= regexp.MustCompile(`\\u003c(\/?b)>`)
 )
 
-func Search(keyword string, offset int8) ([]serp.SerpItem, error) {
+func Search(keyword string, offset int8) (serp.SerpResponse, error) {
 	form := url.Values{}
 	form.Add("p", keyword)
 	form.Add("b", fmt.Sprintf("%d", offset*7+1))
@@ -38,24 +38,36 @@ func Search(keyword string, offset int8) ([]serp.SerpItem, error) {
 		&body,
 	)
 	if err != nil {
-		return nil, err
+		return serp.SerpResponse{}, err
 	}
 
 	urls := urlRegex.FindAllStringSubmatch(body, -1)
 	titles := titleRegex.FindAllStringSubmatch(body, -1)
 	snippets := snippetRegex.FindAllStringSubmatch(body, -1)
+	hasNext, _ := regexp.MatchString(`<a class="next" [^>]*?>Next</a>`, body)
 
 	n := serp.Min([]int{len(urls), len(titles), len(snippets)})
-	results := make([]serp.SerpItem, n)
+	items := make([]serp.SerpItem, n)
 
 	for i := 0; i < n; i++ {
 		url, _ := url.PathUnescape(urls[i][1])
-		results[i] = serp.SerpItem{
+		items[i] = serp.SerpItem{
 			Url:	url,
 			Title:   titles[i][1],
 			Snippet: serp.CleanSnippet(snippets[i][1], b1Regex, b2Regex),
 		}
 	}
 
-	return results, nil
+	var next string
+	if hasNext {
+		next = fmt.Sprintf("%d", offset + 1)
+	}
+
+	result := serp.SerpResponse{
+		Items: items,
+		HasNext: hasNext,
+		Next: next,
+	}
+
+	return result, nil
 }
