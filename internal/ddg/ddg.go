@@ -25,7 +25,7 @@ var (
 
 func Search(keyword string) ([]serp.SerpItem, error) {
 	form := url.Values{}
-	form.Add("q", url.QueryEscape(keyword))
+	form.Add("q", keyword)
 	form.Add("s", "10")
 	form.Add("kl", "wt-wt")
 	req, err := http.NewRequest(http.MethodPost, "https://lite.duckduckgo.com/lite/", strings.NewReader(form.Encode()))
