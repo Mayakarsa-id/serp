@@ -49,10 +49,7 @@ func Search(keyword string, offset int8) ([]serp.SerpItem, error) {
 	results := make([]serp.SerpItem, n)
 
 	for i := 0; i < n; i++ {
-		url, err := url.PathUnescape(urls[i][1])
-		if err != nil {
-			break
-		}
+		url, _ := url.PathUnescape(urls[i][1])
 		results[i] = serp.SerpItem{
 			Url:	url,
 			Title:   titles[i][1],
