@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 )
 
 type SerpItem struct {
@@ -19,7 +20,12 @@ type SerpResponse struct {
 	Next    string
 }
 
-var tagRegex *regexp.Regexp = regexp.MustCompile(`<\/?[^>]*?>`)
+var (
+	tagRegex *regexp.Regexp = regexp.MustCompile(`<\/?[^>]*?>`)
+	client   *http.Client   = &http.Client{
+		Timeout: 15 * time.Second,
+	}
+)
 
 func Min(a []int) int {
 	var min int
@@ -42,10 +48,10 @@ func CleanSnippet(s string, strong1, strong2 *regexp.Regexp) string {
 	return strings.TrimSpace(s)
 }
 
-func Request(method, url string, payload io.Reader, headers map[string]string, data *string) error {
+func Request(method, url string, payload io.Reader, headers map[string]string) (string, error) {
 	req, err := http.NewRequest(method, url, payload)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	req.Header.Set("User-Agent", "Mozilla/5.0")
@@ -58,18 +64,16 @@ func Request(method, url string, payload io.Reader, headers map[string]string, d
 		req.Header.Set(k, v)
 	}
 
-	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer resp.Body.Close()
 
 	respBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	*data = string(respBytes)
-	return nil
+	return string(respBytes), nil
 }

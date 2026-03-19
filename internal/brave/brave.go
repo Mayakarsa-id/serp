@@ -5,40 +5,29 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strconv"
 
 	"github.com/Mayakarsa-id/serp/internal/serp"
 )
 
 var (
-	urlRegex     *regexp.Regexp = regexp.MustCompile(`<div class="result-content [^"]+"><a href="([^"]+)" target="_self"[^>]*?>`)
-	titleRegex   *regexp.Regexp = regexp.MustCompile(`<div class="title search-snippet-title [^"]+" title="([^"]+)">.*?<\/div>`)
-	snippetRegex *regexp.Regexp = regexp.MustCompile(`<div class="generic-snippet[^"]+"><div class="content [^"]+">(.*?)<\/div>`)
+	urlRegex     = regexp.MustCompile(`<div class="result-content [^"]+"><a href="([^"]+)" target="_self"[^>]*?>`)
+	titleRegex   = regexp.MustCompile(`<div class="title search-snippet-title [^"]+" title="([^"]+)">.*?<\/div>`)
+	snippetRegex = regexp.MustCompile(`<div class="generic-snippet[^"]+"><div class="content [^"]+">(.*?)<\/div>`)
 
-	strong1Regex *regexp.Regexp = regexp.MustCompile(`<(\/?strong)>`)
-	strong2Regex *regexp.Regexp = regexp.MustCompile(`\\u003c(\/?strong)>`)
+	strong1Regex = regexp.MustCompile(`<(\/?strong)>`)
+	strong2Regex = regexp.MustCompile(`\\u003c(\/?strong)>`)
 )
 
-func Search(keyword string, offset int8) (serp.SerpResponse, error) {
-	var searchUrl string = fmt.Sprintf(
+func buildURL(keyword string, offset int8) string {
+	return fmt.Sprintf(
 		"https://search.brave.com/search?q=%s&source=web&offset=%d",
 		url.QueryEscape(keyword),
 		offset,
 	)
+}
 
-	var body string
-	err := serp.Request(
-		http.MethodGet,
-		searchUrl,
-		nil,
-		map[string]string{
-			"Content-Type": "application/x-www-form-urlencoded",
-		},
-		&body,
-	)
-	if err != nil {
-		return serp.SerpResponse{}, err
-	}
-
+func parseItems(body string) []serp.SerpItem {
 	urls := urlRegex.FindAllStringSubmatch(body, -1)
 	titles := titleRegex.FindAllStringSubmatch(body, -1)
 	snippets := snippetRegex.FindAllStringSubmatch(body, -1)
@@ -48,17 +37,53 @@ func Search(keyword string, offset int8) (serp.SerpResponse, error) {
 
 	for i := 0; i < n; i++ {
 		items[i] = serp.SerpItem{
-			Url:     urls[i][1],
-			Title:   titles[i][1],
-			Snippet: serp.CleanSnippet(snippets[i][1], strong1Regex, strong2Regex),
+			Url:   safeExtract(urls[i], 1),
+			Title: safeExtract(titles[i], 1),
+			Snippet: serp.CleanSnippet(
+				safeExtract(snippets[i], 1),
+				strong1Regex,
+				strong2Regex,
+			),
 		}
 	}
 
-	result := serp.SerpResponse{
-		Items:   items,
-		HasNext: true,
-		Next:    fmt.Sprintf("%d", offset+1),
+	return items
+}
+
+func safeExtract(match []string, idx int) string {
+	if len(match) > idx {
+		return match[idx]
+	}
+	return ""
+}
+
+func buildNext(offset int8) (bool, string) {
+	next := int(offset) + 1
+
+	return true, strconv.Itoa(next)
+}
+
+func Search(keyword string, offset int8) (serp.SerpResponse, error) {
+	searchURL := buildURL(keyword, offset)
+
+	body, err := serp.Request(
+		http.MethodGet,
+		searchURL,
+		nil,
+		map[string]string{
+			"Content-Type": "application/x-www-form-urlencoded",
+		},
+	)
+	if err != nil {
+		return serp.SerpResponse{}, err
 	}
 
-	return result, nil
+	items := parseItems(body)
+	hasNext, next := buildNext(offset)
+
+	return serp.SerpResponse{
+		Items:   items,
+		HasNext: hasNext,
+		Next:    next,
+	}, nil
 }
