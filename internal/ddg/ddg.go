@@ -117,8 +117,8 @@ func Search(data *serp.SerpResponse, keyword, offset string) error {
 	items := parseItems(body)
 	hasNext, next := buildNext(body)
 
-	data.Items =   items;
-		data.HasNext = hasNext;
-		data.Next =    next;
+	data.Items = items
+	data.HasNext = hasNext
+	data.Next = next
 	return nil
 }

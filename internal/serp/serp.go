@@ -15,13 +15,13 @@ type SerpItem struct {
 }
 
 type SerpResponse struct {
-	Engine	string
-	Keyword	string
+	Engine  string
+	Keyword string
 	Items   []SerpItem
-	HasNext	bool
-	Next	string
-	Offset	string
-	Ref		string
+	HasNext bool
+	Next    string
+	Offset  string
+	Ref     string
 }
 
 var (

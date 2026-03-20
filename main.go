@@ -1,15 +1,15 @@
 package main
 
 import (
-	"strings"
 	"embed"
+	"github.com/Mayakarsa-id/serp/internal/brave"
+	"github.com/Mayakarsa-id/serp/internal/ddg"
+	"github.com/Mayakarsa-id/serp/internal/serp"
+	"github.com/Mayakarsa-id/serp/internal/yahoo"
 	"html/template"
 	"net/http"
 	"strconv"
-	"github.com/Mayakarsa-id/serp/internal/brave"
-	"github.com/Mayakarsa-id/serp/internal/ddg"
-	"github.com/Mayakarsa-id/serp/internal/yahoo"
-	"github.com/Mayakarsa-id/serp/internal/serp"
+	"strings"
 )
 
 //go:embed web/*
@@ -19,7 +19,7 @@ var tmpl = template.Must(
 		"html": func(content string) template.HTML {
 			return template.HTML(content)
 		},
-	}).ParseFS(templateFS, "web/*.html","web/*/*.html"),
+	}).ParseFS(templateFS, "web/*.html", "web/*/*.html"),
 )
 
 func main() {
@@ -44,37 +44,42 @@ func main() {
 		}
 
 		data := serp.SerpResponse{
-			Engine: 	engine,
-			Keyword: 	q,
-			Offset: 	offset,
-			Ref: 	ref,
-		};
+			Engine:  engine,
+			Keyword: q,
+			Offset:  offset,
+			Ref:     ref,
+		}
 
 		switch engine {
-			case "yahoo":
-				offsetNum, err := strconv.Atoi(offset)
-				if err != nil {}
-				err = yahoo.Search(&data, q, int8(offsetNum))
-				if err != nil {}
-				tmpl.ExecuteTemplate(w, "serp.html", data)
-				break;
-			case "ddg":
-				err := ddg.Search(&data, q, offset)
-				if err != nil {}
-				tmpl.ExecuteTemplate(w, "serp.html", data)
-				break;
-			case "brave":
-				offsetNum, err := strconv.Atoi(offset)
-				if err != nil {}
-				err = brave.Search(&data, q, int8(offsetNum))
-				if err != nil {}
-				tmpl.ExecuteTemplate(w, "serp.html", data)
-				break;
-			default:
-				tmpl.ExecuteTemplate(w, "serp.html", map[string]string{
-					"Keyword": q,
-				})
-				break;
+		case "yahoo":
+			offsetNum, err := strconv.Atoi(offset)
+			if err != nil {
+			}
+			err = yahoo.Search(&data, q, int8(offsetNum))
+			if err != nil {
+			}
+			tmpl.ExecuteTemplate(w, "serp.html", data)
+			break
+		case "ddg":
+			err := ddg.Search(&data, q, offset)
+			if err != nil {
+			}
+			tmpl.ExecuteTemplate(w, "serp.html", data)
+			break
+		case "brave":
+			offsetNum, err := strconv.Atoi(offset)
+			if err != nil {
+			}
+			err = brave.Search(&data, q, int8(offsetNum))
+			if err != nil {
+			}
+			tmpl.ExecuteTemplate(w, "serp.html", data)
+			break
+		default:
+			tmpl.ExecuteTemplate(w, "serp.html", map[string]string{
+				"Keyword": q,
+			})
+			break
 		}
 	})
 

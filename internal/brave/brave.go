@@ -78,11 +78,11 @@ func Search(data *serp.SerpResponse, keyword string, offset int8) error {
 		return err
 	}
 
-	items := parseItems(body);
+	items := parseItems(body)
 	hasNext, next := buildNext(offset)
 
-	data.Items = items;
-	data.HasNext = hasNext;
-	data.Next = next;
+	data.Items = items
+	data.HasNext = hasNext
+	data.Next = next
 	return nil
 }
