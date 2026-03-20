@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Search - {{.Keyword}}</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            .sr-only {
+                width: 1;
+                height: 1;
+                position: absolute;
+                overflow: hidden;
+                clip: rect(0 0 0 0);
+                clip-path: inset(50%);
+            }
+
+            body {
+                font-family: Arial, Helvetica, sans-serif;
+                width: 100vw;
+                min-height: 100dvh;
+                background-color: #1f1f1f;
+                color: #e8e8e8;
+                padding: 2rem;
+            }
+
+            ol {
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            li > span {
+                font-size: 14px;
+                line-height: 22px;
+                color: #bfbfbf;
+            }
+
+            a,
+            .btn-link {
+                color: #99c3ff;
+                cursor: pointer;
+                text-decoration: underline;
+                font-size: 20px;
+                line-height: 26px;
+                font-weight: 400;
+            }
+            a:visited,
+            a:hover,
+            .btn-link:hover {
+                color: #c58af9;
+            }
+
+            .btn-link {
+                border: none;
+                background: none;
+                margin-top: 2rem;
+                margin-bottom: 1rem;
+                font-size: 20px;
+            }
+        </style>
+    </head>
+    <body>
+        {{ template "form" . }}
+        <!---->
+        {{ if .HasNext }} {{ template "next_page" . }} {{ end }}
+
+        <ol>
+            {{ range .Items }} {{ template "result_item" . }} {{ end }}
+        </ol>
+    </body>
+</html>

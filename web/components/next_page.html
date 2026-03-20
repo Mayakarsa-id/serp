@@ -1,0 +1,13 @@
+{{ define "next_page" }}
+<form action="/" method="GET">
+    <!---->
+    {{ if and .Offset .Ref }}
+    <a href="javascript:history.back()">&lt; Previous Page</a>
+    <span>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;</span>
+    {{ end }}
+    <input type="hidden" name="q" value="{{ .Keyword }}" />
+    <input type="hidden" name="engine" value="{{ .Engine }}" />
+    <input type="hidden" name="offset" value="{{ .Next }}" />
+    <button class="btn-link" type="submit">Next Page &gt;</button>
+</form>
+{{ end }}

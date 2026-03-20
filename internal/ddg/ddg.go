@@ -95,10 +95,10 @@ func buildNext(body string) (bool, string) {
 	return true, url.QueryEscape(next.Encode())
 }
 
-func Search(keyword, offset string) (serp.SerpResponse, error) {
+func Search(data *serp.SerpResponse, keyword, offset string) error {
 	form, err := buildForm(keyword, offset)
 	if err != nil {
-		return serp.SerpResponse{}, err
+		return err
 	}
 
 	body, err := serp.Request(
@@ -110,15 +110,14 @@ func Search(keyword, offset string) (serp.SerpResponse, error) {
 		},
 	)
 	if err != nil {
-		return serp.SerpResponse{}, err
+		return err
 	}
 
 	items := parseItems(body)
 	hasNext, next := buildNext(body)
 
-	return serp.SerpResponse{
-		Items:   items,
-		HasNext: hasNext,
-		Next:    next,
-	}, nil
+	data.Items =   items;
+		data.HasNext = hasNext;
+		data.Next =    next;
+	return nil
 }

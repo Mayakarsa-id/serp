@@ -73,7 +73,7 @@ func buildNext(body string, offset int8) (bool, string) {
 	return true, strconv.Itoa(next)
 }
 
-func Search(keyword string, offset int8) (serp.SerpResponse, error) {
+func Search(data *serp.SerpResponse, keyword string, offset int8) error {
 	searchURL := buildURL(keyword, offset)
 
 	body, err := serp.Request(
@@ -85,15 +85,14 @@ func Search(keyword string, offset int8) (serp.SerpResponse, error) {
 		},
 	)
 	if err != nil {
-		return serp.SerpResponse{}, err
+		return err
 	}
 
 	items := parseItems(body)
 	hasNext, next := buildNext(body, offset)
 
-	return serp.SerpResponse{
-		Items:   items,
-		HasNext: hasNext,
-		Next:    next,
-	}, nil
+	data.Items =   items;
+		data.HasNext = hasNext;
+		data.Next =    next;
+	return nil
 }

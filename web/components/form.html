@@ -1,0 +1,15 @@
+{{ define "form" }}
+<form action="/" method="GET">
+    <label for="search_query" class="sr-only">Search Query</label>
+    <input type="text" name="q" id="search_query" value="{{ .Keyword }}" />
+    <button type="submit">Search</button>
+    <div>
+        <label for="engine" class="sr-only">Search Engine</label>
+        <select name="engine" id="engine">
+            <option value="yahoo" {{ if eq .Engine "yahoo" }} selected="selected" {{ end }}>Yahoo</option>
+            <option value="ddg" {{ if eq .Engine "ddg" }} selected="selected" {{ end }}>DuckDuckGo</option>
+            <option value="brave" {{ if eq .Engine "brave" }} selected="selected" {{ end }}>Brave</option>
+        </select>
+    </div>
+</form>
+{{ end }}
