@@ -11,6 +11,7 @@ import (
 
 var (
 	nextParamsRegex = regexp.MustCompile(`<input type="hidden" name="nextParams" value="([^"]*?)"`)
+	sRegex          = regexp.MustCompile(`<input type="hidden" name="s" value="([^"]+)"`)
 	vRegex          = regexp.MustCompile(`<input type="hidden" name="v" value="([^"]+)"`)
 	oRegex          = regexp.MustCompile(`<input type="hidden" name="o" value="([^"]+)"`)
 	dcRegex         = regexp.MustCompile(`<input type="hidden" name="dc" value="([^"]+)"`)
@@ -25,9 +26,9 @@ var (
 )
 
 func extract(regex *regexp.Regexp, body string) string {
-	match := regex.FindStringSubmatch(body)
+	match := regex.FindAllStringSubmatch(body, -1)
 	if len(match) > 1 {
-		return match[1]
+		return match[len(match)-1][1]
 	}
 	return ""
 }
@@ -35,7 +36,6 @@ func extract(regex *regexp.Regexp, body string) string {
 func buildForm(keyword, offset string) (url.Values, error) {
 	form := url.Values{}
 	form.Add("q", keyword)
-	form.Add("s", "10")
 	form.Add("kl", "wt-wt")
 
 	if offset == "" {
@@ -86,6 +86,7 @@ func buildNext(body string) (bool, string) {
 
 	next := url.Values{}
 	next.Add("nextParams", extract(nextParamsRegex, body))
+	next.Add("s", extract(sRegex, body))
 	next.Add("v", extract(vRegex, body))
 	next.Add("o", extract(oRegex, body))
 	next.Add("dc", extract(dcRegex, body))
