@@ -9,7 +9,7 @@ Ensure you have [Go](https://go.dev/) installed on your system.
 
 ```bash
 # Clone the repository
-git clone [https://github.com/Mayakarsa-id/serp.git](https://github.com/Mayakarsa-id/serp.git) --depth=1
+git clone https://github.com/Mayakarsa-id/serp.git --depth=1
 cd serp
 
 # Build the binary
